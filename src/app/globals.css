@@ -1,26 +1,110 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg-ivory: #f7f5f0;
+  --bg-card: #ffffff;
+  --bg-subtle: #efeae0;
+  --ink-primary: #161614;
+  --ink-secondary: #524e47;
+  --ink-muted: #78716c;
+  --border-fine: #e4dfd4;
+  --border-strong: #cdc5b5;
+  --accent-yellow: #fde047;
+  --accent-yellow-soft: #fef9c3;
+  --confirmed-bg: #dcfce7;
+  --confirmed-text: #166534;
+  --confirmed-border: #86efac;
+  --unclear-bg: #fef3c7;
+  --unclear-text: #92400e;
+  --unclear-border: #fcd34d;
+  --missing-bg: #fee2e2;
+  --missing-text: #991b1b;
+  --missing-border: #fca5a5;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--bg-ivory);
+  --color-foreground: var(--ink-primary);
+  --font-display: var(--font-bricolage);
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-jetbrains-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg-ivory);
+  color: var(--ink-primary);
+  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+  background-image: radial-gradient(rgba(22, 22, 20, 0.045) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-bricolage), system-ui, sans-serif;
+}
+
+.font-mono-label {
+  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
+/* Tiptap Rich-Text Editorial Styling */
+.tiptap-brief-editor .ProseMirror {
+  outline: none;
+  min-height: 440px;
+  line-height: 1.68;
+  color: #1c1b18;
+}
+
+.tiptap-brief-editor .ProseMirror h1 {
+  font-family: var(--font-bricolage), system-ui, sans-serif;
+  font-size: 1.55rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-top: 0.25rem;
+  margin-bottom: 0.5rem;
+  color: #161614;
+}
+
+.tiptap-brief-editor .ProseMirror h2 {
+  font-family: var(--font-bricolage), system-ui, sans-serif;
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-top: 1.35rem;
+  margin-bottom: 0.4rem;
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid #e4dfd4;
+  color: #161614;
+}
+
+.tiptap-brief-editor .ProseMirror p {
+  margin-bottom: 0.5rem;
+  font-size: 0.94rem;
+}
+
+.tiptap-brief-editor .ProseMirror ul {
+  list-style-type: disc;
+  padding-left: 1.35rem;
+  margin-bottom: 0.65rem;
+}
+
+.tiptap-brief-editor .ProseMirror ol {
+  list-style-type: decimal;
+  padding-left: 1.35rem;
+  margin-bottom: 0.65rem;
+}
+
+.tiptap-brief-editor .ProseMirror li {
+  margin-bottom: 0.25rem;
+  font-size: 0.93rem;
+}
+
+.tiptap-brief-editor .ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  color: #a8a29e;
+  pointer-events: none;
+  height: 0;
 }
