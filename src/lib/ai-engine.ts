@@ -74,6 +74,9 @@ function buildUserPrompt(requestText: string, projectTypeHint: ProjectTypeOption
           relatedField: "topic",
         },
       ],
+      improvementSuggestions: [
+        "1-3 concise suggestions for improving brief clarity before kickoff",
+      ],
     },
     client_message: requestText,
   });
@@ -447,6 +450,19 @@ export async function analyzeProjectRequest(options: AnalyzeOptions): Promise<An
     missingCount: missingInformation.length,
   });
 
+  const rawSuggestions = aiOutput.improvementSuggestions ?? [];
+  const improvementSuggestions =
+    rawSuggestions.length > 0
+      ? rawSuggestions.slice(0, 5)
+      : [
+          ...missingInformation
+            .slice(0, 2)
+            .map((m) => `Resolve "${m.field}" before finalizing estimates.`),
+          ...validated.unclearRequirements
+            .slice(0, 2)
+            .map((u) => `Clarify "${u.requirement}" ("${u.evidence}") with client sign-off.`),
+        ].slice(0, 4);
+
   return {
     id: `brief-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
     createdAt: new Date().toISOString(),
@@ -465,6 +481,7 @@ export async function analyzeProjectRequest(options: AnalyzeOptions): Promise<An
     datesDetected,
     briefHtml,
     briefMarkdown,
+    improvementSuggestions,
     meta: {
       provider,
       model,

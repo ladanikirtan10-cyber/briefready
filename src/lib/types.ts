@@ -131,6 +131,7 @@ export interface AnalysisResult {
   datesDetected: ExtractedDateInfo[];
   briefHtml: string;
   briefMarkdown: string;
+  improvementSuggestions: string[];
   meta: AnalysisProviderMeta;
 }
 

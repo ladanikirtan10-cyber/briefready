@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { analyzeProjectRequest } from "@/lib/ai-engine";
+import { getAuthenticatedUser } from "@/lib/api-auth";
+import { appendAIUsageLog, recordSystemError } from "@/lib/data/store";
 import { AnalyzeRequestSchema } from "@/lib/schemas";
 
 export const maxDuration = 30;
 
-// Simple in-memory sliding-window rate limiter per IP (protects public demo keys without DB)
 const rateBucket = new Map<string, number[]>();
 const WINDOW_MS = 60_000;
 const MAX_REQUESTS_PER_WINDOW = 25;
@@ -56,16 +57,37 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const auth = await getAuthenticatedUser();
+
     const result = await analyzeProjectRequest({
       requestText: parsed.data.requestText,
       projectType: parsed.data.projectType,
       maskPii: parsed.data.maskPii,
     });
 
+    await appendAIUsageLog({
+      id: `ai-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      userId: auth?.user.id ?? "anonymous",
+      userRole: auth?.user.role ?? "freelancer",
+      isDemo: auth?.user.isDemo ?? true,
+      provider: result.meta.provider,
+      model: result.meta.model,
+      success: !result.meta.isFallback,
+      isFallback: result.meta.isFallback,
+      durationMs: result.meta.durationMs,
+      errorMessage: result.meta.isFallback ? result.meta.fallbackReason ?? "Fallback triggered" : null,
+      createdAt: new Date().toISOString(),
+    });
+
+    if (result.meta.isFallback && result.meta.fallbackReason) {
+      await recordSystemError("api/analyze", result.meta.fallbackReason);
+    }
+
     return NextResponse.json({ ok: true, result }, { status: 200 });
   } catch (err) {
-    // Log only high-level error code/message, never raw client request text
-    console.error("[BriefReady API] Analysis error:", err instanceof Error ? err.message : "Unknown");
+    const msg = err instanceof Error ? err.message : "Unknown";
+    console.error("[BriefReady API] Analysis error:", msg);
+    await recordSystemError("api/analyze", msg);
     return NextResponse.json(
       {
         error: "Unable to complete analysis right now. Please try again.",

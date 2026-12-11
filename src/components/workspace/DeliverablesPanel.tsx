@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Check, Plus, Trash2, Copy, ListChecks } from "lucide-react";
+import { Check, Plus, Trash2, Copy, ListChecks, Pencil, X } from "lucide-react";
 import { DeliverableItem } from "@/lib/types";
 import { useToast } from "@/components/ToastProvider";
 
@@ -10,6 +10,7 @@ interface DeliverablesPanelProps {
   deliverables: DeliverableItem[];
   onToggleDeliverable: (id: string) => void;
   onAddDeliverable: (name: string, description: string, relatedRequirement: string) => void;
+  onEditDeliverable?: (id: string, updates: Partial<DeliverableItem>) => void;
   onRemoveDeliverable: (id: string) => void;
 }
 
@@ -17,15 +18,24 @@ export function DeliverablesPanel({
   deliverables,
   onToggleDeliverable,
   onAddDeliverable,
+  onEditDeliverable,
   onRemoveDeliverable,
 }: DeliverablesPanelProps) {
   const { toast } = useToast();
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [related, setRelated] = useState("Custom scope item");
+  const [statusFilter, setStatusFilter] = useState<"all" | "pending" | "completed">("all");
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editName, setEditName] = useState("");
+  const [editDesc, setEditDesc] = useState("");
 
   const completedCount = deliverables.filter((d) => d.status === "completed").length;
   const pct = deliverables.length > 0 ? Math.round((completedCount / deliverables.length) * 100) : 0;
+
+  const filteredDeliverables = deliverables.filter((d) =>
+    statusFilter === "all" ? true : d.status === statusFilter
+  );
 
   const handleAdd = (e: React.FormEvent) => {
     e.preventDefault();
@@ -38,6 +48,16 @@ export function DeliverablesPanel({
     setName("");
     setDescription("");
     toast("Added custom deliverable.");
+  };
+
+  const handleSaveEdit = (id: string) => {
+    if (!editName.trim() || !onEditDeliverable) return;
+    onEditDeliverable(id, {
+      name: editName.trim(),
+      description: editDesc.trim(),
+    });
+    setEditingId(null);
+    toast("Deliverable updated.");
   };
 
   const handleCopyChecklist = async () => {
@@ -66,19 +86,42 @@ export function DeliverablesPanel({
             Deliverables Checklist ({completedCount}/{deliverables.length})
           </h2>
           <p className="text-xs text-[#524E47]">
-            Derived from confirmed project requirements. Changes persist locally.
+            Derived from confirmed project requirements. Filter, edit, or check off items.
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={handleCopyChecklist}
-          disabled={deliverables.length === 0}
-          className="inline-flex items-center gap-1.5 rounded-md border border-[#161614] bg-[#FDE047] px-3.5 py-1.5 text-xs font-semibold text-[#161614] hover:bg-[#FEF08A] disabled:opacity-40"
-        >
-          <Copy className="w-3.5 h-3.5" />
-          Copy Checklist
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <div
+            role="group"
+            aria-label="Filter deliverables by status"
+            className="inline-flex rounded-md border border-[#CDC5B5] bg-white p-0.5 text-xs"
+          >
+            {(["all", "pending", "completed"] as const).map((status) => (
+              <button
+                key={status}
+                type="button"
+                onClick={() => setStatusFilter(status)}
+                className={`rounded px-2.5 py-1 capitalize font-medium transition-colors ${
+                  statusFilter === status
+                    ? "bg-[#161614] text-[#FDE047]"
+                    : "text-[#524E47] hover:text-[#161614]"
+                }`}
+              >
+                {status}
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={handleCopyChecklist}
+            disabled={deliverables.length === 0}
+            className="inline-flex items-center gap-1.5 rounded-md border border-[#161614] bg-[#FDE047] px-3.5 py-1.5 text-xs font-semibold text-[#161614] hover:bg-[#FEF08A] disabled:opacity-40"
+          >
+            <Copy className="w-3.5 h-3.5" />
+            Copy Checklist
+          </button>
+        </div>
       </div>
 
       {/* Progress Bar */}
@@ -100,14 +143,17 @@ export function DeliverablesPanel({
       {/* Checklist items */}
       <div className="space-y-2.5">
         <AnimatePresence initial={false}>
-          {deliverables.length === 0 ? (
+          {filteredDeliverables.length === 0 ? (
             <div className="rounded-lg border border-dashed border-[#CDC5B5] bg-[#FAF8F4] p-5 text-sm text-[#524E47]">
-              No concrete deliverables confirmed yet. Confirm unclear points or add deliverables
-              manually below.
+              {deliverables.length === 0
+                ? "No concrete deliverables confirmed yet. Add deliverables manually below."
+                : `No ${statusFilter} deliverables found.`}
             </div>
           ) : (
-            deliverables.map((item) => {
+            filteredDeliverables.map((item) => {
               const done = item.status === "completed";
+              const isEditing = editingId === item.id;
+
               return (
                 <motion.div
                   layout
@@ -115,70 +161,123 @@ export function DeliverablesPanel({
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, height: 0 }}
                   key={item.id}
-                  className={`rounded-lg border p-4 flex items-start justify-between gap-3 transition-colors ${
+                  className={`rounded-lg border p-4 transition-colors ${
                     done
                       ? "border-[#86EFAC] bg-[#DCFCE7]/30"
                       : "border-[#E4DFD4] bg-white"
                   }`}
                 >
-                  <div className="flex items-start gap-3">
-                    <button
-                      type="button"
-                      role="checkbox"
-                      aria-checked={done}
-                      aria-label={`Mark ${item.name} as ${done ? "pending" : "completed"}`}
-                      onClick={() => onToggleDeliverable(item.id)}
-                      className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded border transition-all ${
-                        done
-                          ? "border-[#166534] bg-[#166534] text-white"
-                          : "border-[#161614] bg-white hover:bg-[#FEF9C3]"
-                      }`}
-                    >
-                      {done && (
-                        <motion.span
-                          initial={{ scale: 0.5 }}
-                          animate={{ scale: 1 }}
-                          transition={{ type: "spring", stiffness: 450, damping: 20 }}
+                  {isEditing ? (
+                    <div className="space-y-2">
+                      <input
+                        type="text"
+                        value={editName}
+                        onChange={(e) => setEditName(e.target.value)}
+                        aria-label="Edit deliverable name"
+                        className="w-full rounded border border-[#161614] bg-white px-3 py-1.5 text-sm font-medium text-[#161614]"
+                      />
+                      <input
+                        type="text"
+                        value={editDesc}
+                        onChange={(e) => setEditDesc(e.target.value)}
+                        aria-label="Edit deliverable description"
+                        className="w-full rounded border border-[#CDC5B5] bg-white px-3 py-1.5 text-xs text-[#524E47]"
+                      />
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleSaveEdit(item.id)}
+                          className="inline-flex items-center gap-1 rounded bg-[#161614] px-3 py-1 text-xs font-semibold text-white"
                         >
-                          <Check className="w-3.5 h-3.5" />
-                        </motion.span>
-                      )}
-                    </button>
-
-                    <div className="space-y-1">
-                      <div
-                        className={`font-semibold text-sm transition-all ${
-                          done ? "line-through text-[#524E47]" : "text-[#161614]"
-                        }`}
-                      >
-                        {item.name}
-                      </div>
-                      <p className="text-xs text-[#524E47]">{item.description}</p>
-                      <div className="flex flex-wrap items-center gap-2 pt-0.5">
-                        <span
-                          className={`rounded px-2 py-0.5 font-mono-label text-[10px] uppercase font-semibold ${
-                            done
-                              ? "bg-[#DCFCE7] text-[#166534]"
-                              : "bg-[#EFEAE0] text-[#524E47]"
-                          }`}
+                          <Check className="w-3.5 h-3.5" /> Save
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setEditingId(null)}
+                          className="inline-flex items-center gap-1 rounded border border-[#CDC5B5] px-2.5 py-1 text-xs text-[#524E47]"
                         >
-                          {done ? "Completed" : "Pending"}
-                        </span>
-                        <span className="font-mono-label text-[11px] text-[#78716C]">
-                          Related: {item.relatedRequirement}
-                        </span>
+                          <X className="w-3.5 h-3.5" /> Cancel
+                        </button>
                       </div>
                     </div>
-                  </div>
+                  ) : (
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-start gap-3">
+                        <button
+                          type="button"
+                          role="checkbox"
+                          aria-checked={done}
+                          aria-label={`Mark ${item.name} as ${done ? "pending" : "completed"}`}
+                          onClick={() => onToggleDeliverable(item.id)}
+                          className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded border transition-all ${
+                            done
+                              ? "border-[#166534] bg-[#166534] text-white"
+                              : "border-[#161614] bg-white hover:bg-[#FEF9C3]"
+                          }`}
+                        >
+                          {done && (
+                            <motion.span
+                              initial={{ scale: 0.5 }}
+                              animate={{ scale: 1 }}
+                              transition={{ type: "spring", stiffness: 450, damping: 20 }}
+                            >
+                              <Check className="w-3.5 h-3.5" />
+                            </motion.span>
+                          )}
+                        </button>
 
-                  <button
-                    type="button"
-                    aria-label={`Remove ${item.name}`}
-                    onClick={() => onRemoveDeliverable(item.id)}
-                    className="p-1.5 text-[#78716C] hover:text-[#991B1B] transition-colors"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
+                        <div className="space-y-1">
+                          <div
+                            className={`font-semibold text-sm transition-all ${
+                              done ? "line-through text-[#524E47]" : "text-[#161614]"
+                            }`}
+                          >
+                            {item.name}
+                          </div>
+                          <p className="text-xs text-[#524E47]">{item.description}</p>
+                          <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                            <span
+                              className={`rounded px-2 py-0.5 font-mono-label text-[10px] uppercase font-semibold ${
+                                done
+                                  ? "bg-[#DCFCE7] text-[#166534]"
+                                  : "bg-[#EFEAE0] text-[#524E47]"
+                              }`}
+                            >
+                              {done ? "Completed" : "Pending"}
+                            </span>
+                            <span className="font-mono-label text-[11px] text-[#78716C]">
+                              Related: {item.relatedRequirement}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-1">
+                        {onEditDeliverable && (
+                          <button
+                            type="button"
+                            aria-label={`Edit ${item.name}`}
+                            onClick={() => {
+                              setEditingId(item.id);
+                              setEditName(item.name);
+                              setEditDesc(item.description);
+                            }}
+                            className="p-1.5 text-[#78716C] hover:text-[#161614] transition-colors"
+                          >
+                            <Pencil className="w-4 h-4" />
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          aria-label={`Remove ${item.name}`}
+                          onClick={() => onRemoveDeliverable(item.id)}
+                          className="p-1.5 text-[#78716C] hover:text-[#991B1B] transition-colors"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </motion.div>
               );
             })

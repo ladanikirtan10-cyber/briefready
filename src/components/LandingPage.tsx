@@ -18,24 +18,28 @@ import {
   Layers,
   AlertTriangle,
   Eye,
+  Briefcase,
+  UserCheck,
+  Shield,
 } from "lucide-react";
 import { Navbar } from "./Navbar";
+import { ComingSoonSection } from "./ComingSoonSection";
 
 const HERO_TRANSFORM_STAGES = [
   {
     id: "raw",
-    label: "01 · Raw WhatsApp Message",
+    label: "01 · Raw Client Message",
     badge: "VAGUE INPUT",
   },
   {
     id: "review",
-    label: "02 · Safety Gate & Classification",
+    label: "02 · Evidence & Safety Gate",
     badge: "QUOTES VERIFIED",
   },
   {
     id: "brief",
-    label: "03 · Honest Draft Brief + Questions",
-    badge: "READY TO SEND",
+    label: "03 · Honest Brief & Questions",
+    badge: "READY FOR SIGN-OFF",
   },
 ];
 
@@ -118,7 +122,7 @@ const INTERACTIVE_PREVIEWS: PreviewSample[] = [
         status: "missing",
         title: "Sitemap, text copy owner, hosting & revisions",
         quote: "",
-        detail: "Not mentioned in client request — flagged by Website checklist.",
+        detail: "Not mentioned in client request — surfaced by Website checklist.",
       },
     ],
     topQuestions: [
@@ -155,7 +159,7 @@ const INTERACTIVE_PREVIEWS: PreviewSample[] = [
         status: "confirmed",
         title: "Target launch: March 20, 2027",
         quote: "March 20, 2027",
-        detail: "Parsed concrete date via chrono-node.",
+        detail: "Parsed concrete date.",
       },
       {
         id: "e4",
@@ -266,7 +270,7 @@ const PROBLEMS = [
   {
     num: "01",
     title: "Misunderstood expectations",
-    desc: "Clients say 'modern' or 'simple' picturing one product while developers build another.",
+    desc: "Clients say 'modern' or 'simple' picturing one product while teams build another.",
   },
   {
     num: "02",
@@ -281,7 +285,7 @@ const PROBLEMS = [
   {
     num: "04",
     title: "Repeated clarification",
-    desc: "Disorganized WhatsApp back-and-forth wastes days before a single line of code is written.",
+    desc: "Disorganized chat back-and-forth wastes days before a single line of code is written.",
   },
   {
     num: "05",
@@ -293,26 +297,26 @@ const PROBLEMS = [
 const HOW_IT_WORKS = [
   {
     step: "01",
-    title: "Paste the client request",
-    desc: "Drop raw WhatsApp, email, or chat text into the workspace — no login or setup needed.",
+    title: "Submit or paste a request",
+    desc: "Clients submit requests directly or freelancers paste informal emails, WhatsApp threads, and notes.",
     icon: MessageSquareQuote,
   },
   {
     step: "02",
     title: "Analyse & verify quotes",
-    desc: "AI extracts requirements while our Safety Gate verifies every quote against the source text.",
+    desc: "AI extracts requirements while our Safety Gate verifies every quote against the client's original words.",
     icon: ShieldCheck,
   },
   {
     step: "03",
-    title: "Identify gaps & rank questions",
-    desc: "Project-type checklists and 60+ vague-term rules surface missing decisions and 5–7 key questions.",
+    title: "Resolve gaps together",
+    desc: "Prioritised questions route to the Client Portal so clients answer clarifications and approve scope.",
     icon: SearchCheck,
   },
   {
     step: "04",
-    title: "Edit & export honest brief",
-    desc: "Tiptap rich-text brief built strictly from confirmed points — unstated items read 'To be confirmed.'",
+    title: "Deliver with clarity",
+    desc: "Edit the rich-text brief, track project deliverables, and keep every team stakeholder aligned.",
     icon: FileText,
   },
 ];
@@ -320,7 +324,7 @@ const HOW_IT_WORKS = [
 const FEATURES = [
   {
     title: "Evidence-backed extraction",
-    desc: "Every confirmed point links back to an exact client quotation, checked with Fuse.js and negation detection.",
+    desc: "Every confirmed point links back to an exact client quotation, checked with fuzzy matching and negation detection.",
     icon: ShieldCheck,
   },
   {
@@ -330,22 +334,22 @@ const FEATURES = [
   },
   {
     title: "Vague-term detection",
-    desc: "60+ contextual rules flag terms like 'modern', 'quickly', 'ASAP', or 'everything' without false-flagging concrete specs.",
+    desc: "Context-aware rules flag terms like 'modern', 'quickly', 'ASAP', or 'everything' without false-flagging concrete specs.",
     icon: AlertTriangle,
   },
   {
-    title: "Project-specific checklists",
-    desc: "Tailored checklists for websites, e-commerce, mobile apps, dashboards, and general software builds.",
+    title: "Dedicated Client & Freelancer Portals",
+    desc: "Clients submit requests, answer questions, and approve briefs; freelancers manage deliverables and edits.",
     icon: ListChecks,
   },
   {
     title: "Prioritised client questions",
-    desc: "Critical, Important, and Optional questions deduplicated and capped to what actually blocks scoping.",
+    desc: "Critical, Important, and Optional questions deduplicated and ranked by how strongly they block scoping.",
     icon: HelpCircle,
   },
   {
-    title: "Editable brief generation",
-    desc: "Rich-text Tiptap editor with auto-save to localStorage, one-click copy, and Markdown/HTML/JSON export.",
+    title: "Editable brief & exports",
+    desc: "Rich-text Tiptap editor with one-click copy and Markdown or printable HTML export.",
     icon: FileText,
   },
 ];
@@ -381,7 +385,6 @@ export function LandingPage() {
         <section className="relative overflow-hidden border-b border-[#E4DFD4] pt-12 pb-16 sm:pt-16 sm:pb-24">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-              {/* Left Copy */}
               <motion.div
                 initial={{ opacity: 0, y: 18 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -390,13 +393,13 @@ export function LandingPage() {
               >
                 <div className="inline-flex items-center gap-2 rounded-full border border-[#CDC5B5] bg-white px-3.5 py-1.5 text-xs font-mono-label uppercase tracking-wider text-[#524E47]">
                   <span className="h-2 w-2 rounded-full bg-[#166534] animate-pulse" />
-                  Team IDEONIX · No Login Required
+                  Structured Scoping Platform · For Clients, Freelancers &amp; Teams
                 </div>
 
-                <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.4rem] font-bold tracking-tight leading-[1.08] text-[#161614]">
-                  Great projects start with{" "}
+                <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.35rem] font-bold tracking-tight leading-[1.08] text-[#161614]">
+                  Turn conversations into{" "}
                   <span className="relative inline-block">
-                    <span className="relative z-10">clear requirements.</span>
+                    <span className="relative z-10">crystal-clear project briefs.</span>
                     <motion.span
                       initial={{ scaleX: 0 }}
                       animate={{ scaleX: 1 }}
@@ -408,27 +411,27 @@ export function LandingPage() {
                 </h1>
 
                 <p className="text-base sm:text-lg text-[#524E47] leading-relaxed max-w-xl">
-                  Turn vague client messages into structured project briefs. Know what&apos;s
-                  confirmed, what&apos;s missing and what you need to ask before work begins.
+                  BriefReady helps freelancers, clients and teams transform unclear project requests
+                  into structured requirements, actionable deliverables and professional project
+                  briefs.
                 </p>
 
                 <div className="flex flex-wrap items-center gap-3.5 pt-1">
                   <Link
-                    href="/workspace"
+                    href="/login"
                     className="inline-flex items-center gap-2 rounded-md border border-[#161614] bg-[#FDE047] px-6 py-3 text-sm sm:text-base font-semibold text-[#161614] shadow-[3px_3px_0px_#161614] hover:-translate-y-0.5 hover:shadow-[4px_4px_0px_#161614] active:translate-y-0 transition-all"
                   >
-                    Analyse a Request
+                    Open Platform / Try Demo
                     <ArrowRight className="w-4 h-4" />
                   </Link>
-                  <a
-                    href="#how-it-works"
+                  <Link
+                    href="/workspace"
                     className="inline-flex items-center gap-2 rounded-md border border-[#CDC5B5] bg-white px-5 py-3 text-sm sm:text-base font-medium text-[#161614] hover:border-[#161614] transition-colors"
                   >
-                    Explore How It Works
-                  </a>
+                    Instant Brief Analyser
+                  </Link>
                 </div>
 
-                {/* Editorial Trust Signals */}
                 <div className="pt-3 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-mono-label text-[#524E47]">
                   <span className="inline-flex items-center gap-1.5">
                     <CheckCircle2 className="w-3.5 h-3.5 text-[#166534]" />
@@ -436,11 +439,11 @@ export function LandingPage() {
                   </span>
                   <span className="inline-flex items-center gap-1.5">
                     <ShieldCheck className="w-3.5 h-3.5 text-[#166534]" />
-                    Never invents unstated scope
+                    Client sign-off workflow
                   </span>
                   <span className="inline-flex items-center gap-1.5">
                     <Clock className="w-3.5 h-3.5 text-[#92400E]" />
-                    Brief ready in seconds
+                    3 Role Portals Included
                   </span>
                 </div>
               </motion.div>
@@ -452,7 +455,6 @@ export function LandingPage() {
                 transition={{ duration: 0.5, delay: 0.12 }}
                 className="lg:col-span-6 relative"
               >
-                {/* Floating Editorial Tag */}
                 <motion.div
                   animate={{ y: [0, -5, 0] }}
                   transition={{ duration: 4.2, repeat: Infinity, ease: "easeInOut" }}
@@ -463,7 +465,6 @@ export function LandingPage() {
                 </motion.div>
 
                 <div className="rounded-xl border border-[#161614] bg-white shadow-[6px_6px_0px_#161614] overflow-hidden">
-                  {/* Card Header with interactive stage switcher */}
                   <div className="border-b border-[#E4DFD4] bg-[#FAF8F4] px-4 py-3 flex items-center justify-between gap-2 flex-wrap">
                     <div className="flex items-center gap-2">
                       <span className="font-mono-label text-[11px] uppercase tracking-wider text-[#524E47]">
@@ -625,7 +626,7 @@ export function LandingPage() {
                           </div>
                           <div className="space-y-1.5">
                             <div className="font-mono-label text-[11px] uppercase tracking-wider text-[#524E47]">
-                              TOP CLIENT QUESTIONS READY TO COPY
+                              TOP CLIENT QUESTIONS READY FOR SIGN-OFF
                             </div>
                             <ol className="text-xs text-[#161614] space-y-1 list-decimal list-inside">
                               <li>What exact date must the bakery site go live?</li>
@@ -637,7 +638,6 @@ export function LandingPage() {
                       )}
                     </AnimatePresence>
 
-                    {/* Progress bar across stages */}
                     <div className="mt-5 pt-3 border-t border-[#E4DFD4] flex items-center justify-between text-[11px] font-mono-label text-[#78716C]">
                       <span>{HERO_TRANSFORM_STAGES[heroStage].label}</span>
                       <span className="text-[#161614] font-semibold">
@@ -647,6 +647,71 @@ export function LandingPage() {
                   </div>
                 </div>
               </motion.div>
+            </div>
+          </div>
+        </section>
+
+        {/* THREE ROLE WORKSPACES STRIP */}
+        <section className="py-12 border-b border-[#E4DFD4] bg-[#FAF8F4]">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+              <div>
+                <div className="font-mono-label text-xs uppercase tracking-widest text-[#524E47]">
+                  Multi-Role SaaS Platform
+                </div>
+                <h2 className="mt-1 font-display text-2xl sm:text-3xl font-bold text-[#161614]">
+                  Dedicated portals for every stakeholder.
+                </h2>
+              </div>
+              <Link
+                href="/login"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#161614] hover:underline"
+              >
+                Try any role with instant Demo Access <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              {[
+                {
+                  role: "Client Portal",
+                  icon: UserCheck,
+                  badge: "REQUEST & APPROVE",
+                  desc: "Submit project requests, answer structured clarification questions, review briefs, request edits, or approve final scope.",
+                },
+                {
+                  role: "Freelancer Workspace",
+                  icon: Briefcase,
+                  badge: "ANALYSE & DELIVER",
+                  desc: "Run AI requirement extraction, verify exact quotations, edit rich-text briefs, manage deliverables, and resolve client questions.",
+                },
+                {
+                  role: "Admin Portal",
+                  icon: Shield,
+                  badge: "GOVERN & MONITOR",
+                  desc: "Manage users and account status, inspect project pipelines, track AI request success/fallbacks, and verify live system health.",
+                },
+              ].map((card) => {
+                const Icon = card.icon;
+                return (
+                  <Link
+                    key={card.role}
+                    href="/login"
+                    className="rounded-xl border border-[#E4DFD4] bg-white p-5 hover:border-[#161614] hover:shadow-[4px_4px_0px_#161614] transition-all space-y-2.5"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#161614] bg-[#FDE047]">
+                        <Icon className="w-4 h-4 text-[#161614]" />
+                      </span>
+                      <span className="font-mono-label text-[10px] font-semibold uppercase text-[#524E47]">
+                        {card.badge}
+                      </span>
+                    </div>
+                    <h3 className="font-display text-lg font-bold text-[#161614]">{card.role}</h3>
+                    <p className="text-xs sm:text-sm text-[#524E47] leading-relaxed">{card.desc}</p>
+                  </Link>
+                );
+              })}
             </div>
           </div>
         </section>
@@ -673,15 +738,15 @@ export function LandingPage() {
                 </h2>
                 <p className="text-[#524E47] leading-relaxed">
                   Freelancers and small teams receive requests like &ldquo;Make a simple dashboard
-                  for managing everything&rdquo; on WhatsApp or email. Starting before separating
-                  facts from assumptions causes real business damage.
+                  for managing everything&rdquo; over chat or email. Starting before separating facts
+                  from assumptions creates real delivery risk.
                 </p>
 
                 <div className="grid grid-cols-2 gap-4 pt-3">
                   <div className="rounded-lg border border-[#E4DFD4] bg-[#F7F5F0] p-4">
                     <div className="font-display text-3xl font-bold text-[#161614]">47%</div>
                     <p className="mt-1 text-xs text-[#524E47]">
-                      of unsuccessful projects miss goals due to inaccurate requirements (PMI).
+                      of unsuccessful projects miss goals due to inaccurate requirements management.
                     </p>
                   </div>
                   <div className="rounded-lg border border-[#E4DFD4] bg-[#F7F5F0] p-4">
@@ -814,13 +879,12 @@ export function LandingPage() {
                   href={`/workspace?example=${activePreview.id}`}
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#161614] hover:underline"
                 >
-                  Open in Full Workspace
+                  Open in Quick Analyser
                   <ArrowUpRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-12">
-                {/* Original Request with live highlight */}
                 <div className="lg:col-span-5 p-6 border-b lg:border-b-0 lg:border-r border-[#E4DFD4] bg-[#FAF8F4]/50 flex flex-col justify-between">
                   <div>
                     <div className="font-mono-label text-[11px] uppercase tracking-wider text-[#78716C] mb-3">
@@ -848,7 +912,6 @@ export function LandingPage() {
                   </div>
                 </div>
 
-                {/* Clickable Point List */}
                 <div className="lg:col-span-7 p-6 space-y-2.5">
                   <div className="font-mono-label text-[11px] uppercase tracking-wider text-[#78716C] mb-2">
                     2. Click any requirement to highlight its source quotation
@@ -937,86 +1000,8 @@ export function LandingPage() {
           </div>
         </section>
 
-        {/* ABOUT & ROUND 3 ROADMAP */}
-        <section id="about" className="py-16 sm:py-20 border-b border-[#E4DFD4] bg-white/70">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
-              <div className="lg:col-span-6 space-y-4">
-                <div className="font-mono-label text-xs uppercase tracking-widest text-[#524E47]">
-                  Team IDEONIX · TryHackingMe Hackathon Round 2
-                </div>
-                <h2 className="font-display text-3xl font-bold tracking-tight text-[#161614]">
-                  An AI tool that refuses to hallucinate scope.
-                </h2>
-                <p className="text-sm sm:text-base text-[#524E47] leading-relaxed">
-                  Typical AI wrappers summarize a request and invent pages, tech stacks, or
-                  timelines that the client never approved. BriefReady enforces a deterministic
-                  Safety Gate: Fuse.js quote matching, negation/conditional flags, fixed checklists,
-                  and human approval controls.
-                </p>
-                <div className="grid grid-cols-2 gap-3 pt-2 text-xs">
-                  {[
-                    { name: "Kirtan Ladani", role: "Team Lead & AI Engineer" },
-                    { name: "Divya Akbari", role: "Backend & Rules Engineer" },
-                    { name: "Kavya Kansagara", role: "Frontend Engineer" },
-                    { name: "Dhwani Padaliya", role: "Product, UX & Research" },
-                  ].map((member) => (
-                    <div
-                      key={member.name}
-                      className="rounded-lg border border-[#E4DFD4] bg-[#FAF8F4] px-3.5 py-2.5"
-                    >
-                      <div className="font-semibold text-[#161614]">{member.name}</div>
-                      <div className="text-[#524E47]">{member.role}</div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="lg:col-span-6 rounded-xl border border-[#E4DFD4] bg-[#FAF8F4] p-6 space-y-4">
-                <div className="flex items-center justify-between">
-                  <span className="font-mono-label text-xs uppercase tracking-wider text-[#161614] font-semibold">
-                    Planned Round 3 Improvements
-                  </span>
-                  <span className="rounded bg-[#EFEAE0] px-2 py-0.5 text-[11px] font-mono-label text-[#524E47]">
-                    Roadmap
-                  </span>
-                </div>
-                <div className="space-y-3">
-                  {[
-                    {
-                      id: "I1",
-                      title: "Client-reply merging",
-                      desc: "Paste follow-up answers from clients and merge newly confirmed points into the existing brief with change tracking.",
-                    },
-                    {
-                      id: "I2",
-                      title: "Hinglish & informal chat input",
-                      desc: "Native support for mixed Hindi-English messages and fragmented WhatsApp-style threads.",
-                    },
-                    {
-                      id: "I3",
-                      title: "Version history",
-                      desc: "Compare brief revisions side-by-side showing which requirements changed and why.",
-                    },
-                  ].map((item) => (
-                    <div
-                      key={item.id}
-                      className="rounded-lg border border-[#E4DFD4] bg-white p-4 flex items-start gap-3"
-                    >
-                      <span className="font-mono-label text-xs font-bold bg-[#FDE047] px-2 py-0.5 rounded text-[#161614]">
-                        {item.id}
-                      </span>
-                      <div>
-                        <div className="font-semibold text-sm text-[#161614]">{item.title}</div>
-                        <p className="text-xs text-[#524E47] mt-0.5">{item.desc}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
+        {/* UPCOMING FEATURES / COMING SOON */}
+        <ComingSoonSection />
 
         {/* FINAL CTA */}
         <section className="py-16 sm:py-24">
@@ -1030,22 +1015,28 @@ export function LandingPage() {
             >
               <div className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-mono-label text-[#FDE047] mb-4">
                 <Sparkles className="w-3.5 h-3.5" />
-                Zero Sign-Up · Private Browser Drafts
+                Client, Freelancer &amp; Admin Portals
               </div>
               <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">
                 Stop guessing. Start with clarity.
               </h2>
               <p className="mt-3 text-sm sm:text-base text-[#D6D3CD] max-w-xl mx-auto">
-                Paste your next client request and get verified requirements, flagged ambiguity, a
-                deliverables checklist, ranked questions, and an editable project brief.
+                Sign in with a Client, Freelancer, or Admin demo account in one click—or create
+                your own workspace account to turn client requests into signed-off briefs.
               </p>
-              <div className="mt-7">
+              <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
                 <Link
-                  href="/workspace"
+                  href="/login"
                   className="inline-flex items-center gap-2 rounded-md bg-[#FDE047] px-7 py-3.5 text-sm sm:text-base font-bold text-[#161614] hover:bg-[#FEF08A] transition-colors"
                 >
-                  Create Your First Brief
+                  Open BriefReady Platform
                   <ArrowRight className="w-4 h-4" />
+                </Link>
+                <Link
+                  href="/workspace"
+                  className="inline-flex items-center gap-2 rounded-md border border-white/25 bg-white/5 px-6 py-3.5 text-sm sm:text-base font-semibold text-white hover:bg-white/10 transition-colors"
+                >
+                  Try Quick Analyser
                 </Link>
               </div>
             </motion.div>
@@ -1058,17 +1049,17 @@ export function LandingPage() {
           <div className="flex items-center gap-3">
             <span className="font-display font-bold text-sm text-[#161614]">BriefReady</span>
             <span>·</span>
-            <span>Team IDEONIX · TryHackingMe Hackathon Round 2</span>
+            <span>Turn conversations into crystal-clear project briefs.</span>
           </div>
           <div className="flex items-center gap-5">
-            <Link href="/workspace" className="hover:text-[#161614] font-medium">
-              Workspace
+            <Link href="/login" className="hover:text-[#161614] font-medium">
+              Portals &amp; Demo
             </Link>
-            <a href="#how-it-works" className="hover:text-[#161614]">
-              How it works
-            </a>
-            <a href="#features" className="hover:text-[#161614]">
-              Features
+            <Link href="/workspace" className="hover:text-[#161614] font-medium">
+              Quick Analyser
+            </Link>
+            <a href="#coming-soon" className="hover:text-[#161614]">
+              Roadmap
             </a>
           </div>
         </div>

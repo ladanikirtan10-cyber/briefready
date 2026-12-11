@@ -4,11 +4,11 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { ArrowUpRight, Menu, X, LogIn } from "lucide-react";
 
-export function BrandLogo() {
+export function BrandLogo({ href = "/" }: { href?: string }) {
   return (
-    <Link href="/" className="inline-flex items-center gap-2 group">
+    <Link href={href} className="inline-flex items-center gap-2 group">
       <span className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#161614] bg-[#FDE047] font-display font-bold text-sm text-[#161614] shadow-[2px_2px_0px_#161614] transition-transform group-hover:-translate-y-0.5">
         BR
       </span>
@@ -24,7 +24,7 @@ const NAV_LINKS = [
   { href: "/#product", label: "Product" },
   { href: "/#how-it-works", label: "How it works" },
   { href: "/#features", label: "Features" },
-  { href: "/#about", label: "About" },
+  { href: "/#coming-soon", label: "Coming Soon" },
 ];
 
 export function Navbar() {
@@ -52,20 +52,20 @@ export function Navbar() {
           ))}
         </nav>
 
-        <div className="hidden md:flex items-center gap-3">
-          {isWorkspace ? (
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1.5 rounded-md border border-[#CDC5B5] bg-white px-3.5 py-2 text-sm font-medium text-[#161614] hover:border-[#161614] transition-colors"
-            >
-              Overview
-            </Link>
-          ) : (
+        <div className="hidden md:flex items-center gap-2.5">
+          <Link
+            href="/login"
+            className="inline-flex items-center gap-1.5 rounded-md border border-[#CDC5B5] bg-white px-3.5 py-2 text-sm font-medium text-[#161614] hover:border-[#161614] transition-colors"
+          >
+            <LogIn className="w-3.5 h-3.5" />
+            Sign In / Demo
+          </Link>
+          {!isWorkspace && (
             <Link
               href="/workspace"
               className="inline-flex items-center gap-1.5 rounded-md border border-[#161614] bg-[#161614] px-4 py-2 text-sm font-semibold text-[#F7F5F0] shadow-[2px_2px_0px_#FDE047] hover:bg-[#292824] hover:-translate-y-0.5 transition-all"
             >
-              Launch Workspace
+              Quick Analyser
               <ArrowUpRight className="w-4 h-4 text-[#FDE047]" />
             </Link>
           )}
@@ -103,11 +103,19 @@ export function Navbar() {
                 </Link>
               ))}
               <Link
+                href="/login"
+                onClick={() => setMobileOpen(false)}
+                className="mt-1 inline-flex items-center justify-center gap-1.5 rounded-md border border-[#161614] bg-white px-4 py-2.5 text-sm font-semibold text-[#161614]"
+              >
+                <LogIn className="w-4 h-4" />
+                Sign In / Try Demo Portals
+              </Link>
+              <Link
                 href="/workspace"
                 onClick={() => setMobileOpen(false)}
-                className="mt-1 inline-flex items-center justify-center gap-1.5 rounded-md border border-[#161614] bg-[#FDE047] px-4 py-2.5 text-sm font-semibold text-[#161614]"
+                className="inline-flex items-center justify-center gap-1.5 rounded-md border border-[#161614] bg-[#FDE047] px-4 py-2.5 text-sm font-semibold text-[#161614]"
               >
-                Launch Workspace
+                Launch Quick Analyser
                 <ArrowUpRight className="w-4 h-4" />
               </Link>
             </div>

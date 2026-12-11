@@ -247,5 +247,6 @@ export function runDeterministicExtraction(
     vagueTerms: [],
     deliverables: Array.from(deliverables),
     clientQuestions: [],
+    improvementSuggestions: [],
   };
 }

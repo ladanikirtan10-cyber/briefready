@@ -78,6 +78,7 @@ export const AIExtractionSchema = z.object({
   vagueTerms: z.array(AIVagueTermSchema).default([]),
   deliverables: z.array(z.string().min(1)).default([]),
   clientQuestions: z.array(AIClientQuestionSchema).default([]),
+  improvementSuggestions: z.array(z.string().min(1)).default([]),
 });
 
 export type AIExtractionOutput = z.infer<typeof AIExtractionSchema>;

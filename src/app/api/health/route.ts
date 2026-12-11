@@ -1,13 +1,11 @@
 import { NextResponse } from "next/server";
+import { getRealSystemHealth } from "@/lib/data/store";
 
 export async function GET() {
+  const health = await getRealSystemHealth();
   return NextResponse.json({
     ok: true,
     service: "BriefReady",
-    team: "IDEONIX",
-    providersConfigured: {
-      gemini: Boolean(process.env.GEMINI_API_KEY),
-      openai: Boolean(process.env.OPENAI_API_KEY),
-    },
+    health,
   });
 }

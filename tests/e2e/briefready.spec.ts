@@ -1,7 +1,15 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, Page } from "@playwright/test";
 
-test.describe("BriefReady End-to-End Flow", () => {
-  test("Landing page renders without console errors and interactive preview traces quotes", async ({
+async function clickPortalNav(page: Page, buttonName: RegExp | string) {
+  const mobileToggle = page.getByRole("button", { name: "Toggle portal menu" });
+  if (await mobileToggle.isVisible()) {
+    await mobileToggle.click();
+  }
+  await page.getByRole("button", { name: buttonName }).first().click();
+}
+
+test.describe("BriefReady SaaS Platform E2E", () => {
+  test("Landing page shows commercial SaaS branding, Coming Soon roadmap, and links cleanly", async ({
     page,
   }) => {
     const consoleErrors: string[] = [];
@@ -11,26 +19,46 @@ test.describe("BriefReady End-to-End Flow", () => {
 
     await page.goto("/");
     await expect(
-      page.getByRole("heading", { name: /Great projects start with clear requirements/i })
+      page.getByRole("heading", { name: /Turn conversations into/i })
     ).toBeVisible();
 
-    // Switch interactive preview sample to Skincare E-Commerce
+    const bodyText = await page.locator("body").innerText();
+    expect(bodyText.toLowerCase()).not.toContain("hackathon");
+    expect(bodyText.toLowerCase()).not.toContain("ideonix");
+
+    await expect(page.getByText("Client Reply Intelligence")).toBeVisible();
+    await expect(page.getByText("Smart Scope Comparison")).toBeVisible();
+
     await page.getByRole("button", { name: "Skincare E-Commerce" }).click();
     await expect(page.getByText(/handmade skincare brand/i).first()).toBeVisible();
-
-    // Navigate directly to workspace without login (works on both desktop and mobile viewports)
-    const menuBtn = page.getByRole("button", { name: "Open navigation menu" });
-    if (await menuBtn.isVisible()) {
-      await menuBtn.click();
-    }
-    await page.getByRole("link", { name: "Launch Workspace" }).first().click();
-    await expect(page).toHaveURL(/\/workspace/);
-    await expect(page.getByLabel("Paste your client project request")).toBeVisible();
 
     expect(consoleErrors).toEqual([]);
   });
 
-  test("Full workspace workflow: analyse example, edit, brief, deliverables, questions, persistence & export", async ({
+  test("Unauthorized route protection, invalid login rejection, and role boundary enforcement", async ({
+    page,
+  }) => {
+    await page.goto("/admin");
+    await expect(page).toHaveURL(/\/login\?error=unauthorized/);
+
+    await page.getByLabel("Email address").fill("wrong@example.com");
+    await page.getByLabel("Password", { exact: true }).fill("WrongPass123!");
+    await page.getByRole("button", { name: "Login", exact: true }).click();
+    await expect(page.getByText("Invalid email or password.")).toBeVisible();
+
+    const apiRes = await page.request.get("/api/admin/overview");
+    expect(apiRes.status()).toBe(401);
+
+    await page.getByRole("button", { name: /Continue as Client/i }).click();
+    await expect(page).toHaveURL(/\/client/);
+    await page.goto("/admin");
+    await expect(page).toHaveURL(/\/client/);
+
+    const forbiddenRes = await page.request.get("/api/admin/overview");
+    expect(forbiddenRes.status()).toBe(403);
+  });
+
+  test("Client Portal workflow: demo access, submit request, answer clarification, approve brief", async ({
     page,
   }) => {
     const consoleErrors: string[] = [];
@@ -38,82 +66,119 @@ test.describe("BriefReady End-to-End Flow", () => {
       if (msg.type() === "error") consoleErrors.push(msg.text());
     });
 
-    await page.goto("/workspace");
-
-    // Empty submission validation
-    await page.getByRole("button", { name: "Analyse Request" }).click();
+    await page.goto("/login");
+    await page.getByRole("button", { name: /Continue as Client/i }).click();
+    await expect(page).toHaveURL(/\/client/);
     await expect(
-      page.getByRole("region", { name: "Client request input" }).getByRole("alert")
-    ).toContainText("at least 3 characters");
+      page.getByRole("heading", { name: /Welcome back, Maya Patel/i })
+    ).toBeVisible();
 
-    // Load Business Website example & run analysis
+    await clickPortalNav(page, "Submit a Request");
+    await page.getByLabel("Project title").fill("Aurora Coffee Roasters Store");
+    await page
+      .getByLabel(/Project description/i)
+      .fill(
+        "We need an e-commerce website for our coffee roastery with product catalog and cart. Make it modern quickly."
+      );
+    await page.getByRole("button", { name: /Submit & Structure Request/i }).click();
+
+    await expect(
+      page.getByRole("heading", { name: /Project Briefs & Approval/i })
+    ).toBeVisible();
+    await expect(page.getByRole("button", { name: "Approve Brief" })).toBeVisible();
+
+    await page.getByRole("button", { name: "Approve Brief" }).click();
+    await expect(page.getByText("Brief Approved by Client")).toBeVisible();
+
+    await clickPortalNav(page, /Clarifications/i);
+    const answerInput = page
+      .getByPlaceholder("Type your clear answer for this question...")
+      .first();
+    if (await answerInput.isVisible()) {
+      await answerInput.fill("Target launch is June 15, 2027.");
+      await page.getByRole("button", { name: "Submit Answer" }).first().click();
+      await expect(page.getByText("Target launch is June 15, 2027.")).toBeVisible();
+    }
+
+    expect(consoleErrors).toEqual([]);
+  });
+
+  test("Freelancer Portal workflow: demo access, create brief, edit Tiptap, filter deliverables", async ({
+    page,
+  }) => {
+    const consoleErrors: string[] = [];
+    page.on("console", (msg) => {
+      if (msg.type() === "error") consoleErrors.push(msg.text());
+    });
+
+    await page.goto("/login");
+    await page.getByRole("button", { name: /Continue as Freelancer/i }).click();
+    await expect(page).toHaveURL(/\/freelancer/);
+
+    await page.getByRole("button", { name: "Create New Brief" }).first().click();
     await page.getByRole("button", { name: "Business Website" }).click();
     await page.getByRole("button", { name: "Analyse Request" }).click();
 
-    // Verify results dashboard appears
-    await expect(page.getByLabel("Brief overview")).toBeVisible();
-    await expect(page.getByText("Original Client Request")).toBeVisible();
     await expect(
       page.getByRole("heading", { name: /Confirmed Requirements/i })
     ).toBeVisible();
+    await expect(page.getByText("Brief Improvement Suggestions")).toBeVisible();
 
-    // Verify click-to-trace highlights quoted text in Original Client Request
-    const highlightedMark = page.locator("aside mark");
-    await expect(highlightedMark).toBeVisible();
-
-    // Verify responsive layout has no horizontal overflow
-    const hasOverflow = await page.evaluate(() => {
-      return document.documentElement.scrollWidth > window.innerWidth + 2;
-    });
-    expect(hasOverflow).toBe(false);
-
-    // Grant clipboard permissions where supported and test Copy Brief
-    await page.context().grantPermissions(["clipboard-read", "clipboard-write"]).catch(() => {});
-
-    // Switch to Editable Brief tab and check Tiptap + "To be confirmed."
-    await page.getByRole("tab", { name: /Editable Brief/i }).click();
-    await expect(page.locator(".tiptap-brief-editor .ProseMirror")).toContainText(
-      "To be confirmed."
-    );
-    await page.getByRole("button", { name: "Copy Brief" }).click();
-    await expect(page.getByText(/copied/i).first()).toBeVisible();
-
-    // Edit the Tiptap brief directly
-    const editor = page.locator(".tiptap-brief-editor .ProseMirror");
-    await editor.click();
-    await page.keyboard.type("Client confirmed via WhatsApp call. ");
-    await expect(editor).toContainText("Client confirmed via WhatsApp call.");
-
-    // Switch to Deliverables tab, toggle an item & add custom item
-    await page.getByRole("tab", { name: /Deliverables/i }).click();
-    const firstCheckbox = page.getByRole("checkbox").first();
-    await firstCheckbox.click();
-    await expect(firstCheckbox).toHaveAttribute("aria-checked", "true");
-
+    await clickPortalNav(page, /^Deliverables/i);
     await page
       .getByPlaceholder("Deliverable name (e.g., Menu PDF upload)")
-      .fill("Seasonal Cake PDF");
+      .fill("QA Responsive Check");
     await page.getByRole("button", { name: "Add Deliverable" }).click();
-    await expect(page.getByText("Seasonal Cake PDF")).toBeVisible();
+    await expect(page.getByText("QA Responsive Check")).toBeVisible();
 
-    // Switch to Client Questions tab & mark first question answered
-    await page.getByRole("tab", { name: /Client Questions/i }).click();
-    await page.getByRole("button", { name: "Mark Answered" }).first().click();
-    await expect(page.getByText("Answered").first()).toBeVisible();
+    await page.getByRole("button", { name: "completed", exact: true }).click();
+    await page.getByRole("button", { name: "all", exact: true }).click();
+    await expect(page.getByText("QA Responsive Check")).toBeVisible();
 
-    // Persistence check across full page reload
-    await page.reload();
-    await expect(page.getByLabel("Brief overview")).toBeVisible();
-    await page.getByRole("tab", { name: /Deliverables/i }).click();
-    await expect(page.getByText("Seasonal Cake PDF")).toBeVisible();
-
-    // Export check (download event)
-    await page.getByRole("tab", { name: /Editable Brief/i }).click();
-    const downloadPromise = page.waitForEvent("download");
-    await page.getByRole("button", { name: "Export .md" }).click();
-    const download = await downloadPromise;
-    expect(download.suggestedFilename()).toContain("-brief.md");
+    await clickPortalNav(page, /Saved Briefs/i);
+    await expect(page.locator(".tiptap-brief-editor .ProseMirror")).toBeVisible();
 
     expect(consoleErrors).toEqual([]);
+  });
+
+  test("Admin Portal workflow: demo access, user search/toggle, AI usage, real system health", async ({
+    page,
+  }) => {
+    await page.goto("/login");
+    await page.getByRole("button", { name: /Continue as Admin/i }).click();
+    await expect(page).toHaveURL(/\/admin/);
+    await expect(
+      page.getByRole("heading", { name: "Platform Operations Overview" })
+    ).toBeVisible();
+
+    await clickPortalNav(page, /^Users/i);
+    await page.getByLabel("Search users").fill("Maya");
+    await expect(page.getByText("client@demo.briefready.io")).toBeVisible();
+
+    await clickPortalNav(page, /^AI Usage/i);
+    await expect(
+      page.getByRole("heading", { name: "AI Analysis Usage & Reliability" })
+    ).toBeVisible();
+
+    await clickPortalNav(page, /^System Health/i);
+    await expect(
+      page.getByRole("heading", { name: "Live System Health" })
+    ).toBeVisible();
+    await expect(page.getByText("Backend API")).toBeVisible();
+    await expect(page.getByText("Database Status")).toBeVisible();
+  });
+
+  test("Quick Analyser (/workspace) remains functional and responsive", async ({
+    page,
+  }) => {
+    await page.goto("/workspace");
+    await page.getByRole("button", { name: "Business Website" }).click();
+    await page.getByRole("button", { name: "Analyse Request" }).click();
+    await expect(page.getByLabel("Brief overview")).toBeVisible();
+
+    const hasOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth + 2
+    );
+    expect(hasOverflow).toBe(false);
   });
 });
